@@ -4,7 +4,7 @@ import PackageDescription
 let package = Package(
     name: "MatisseSwift",
     platforms: [
-        .iOS(.v17)
+        .iOS(.v16)
     ],
     products: [
         .library(

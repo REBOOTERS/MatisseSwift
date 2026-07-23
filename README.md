@@ -5,38 +5,38 @@
 <h1 align="center">MatisseSwift</h1>
 
 <p align="center">
-  <strong>A modern, native SwiftUI port of the acclaimed Android Matisse media picker</strong>
+  <strong>知乎著名 Android 图片选择器 Matisse 的现代原生 SwiftUI 移植版</strong>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/iOS-16.0+-007AFF.svg?style=flat-square&logo=apple&logoColor=white" alt="iOS 16.0+" />
   <img src="https://img.shields.io/badge/Swift-5.9+-FA7343.svg?style=flat-square&logo=swift&logoColor=white" alt="Swift 5.9+" />
-  <img src="https://img.shields.io/badge/SwiftUI-Ready-00D1AA.svg?style=flat-square&logo=swift&logoColor=white" alt="SwiftUI" />
-  <img src="https://img.shields.io/badge/SPM-Compatible-3E863D.svg?style=flat-square&logo=swift&logoColor=white" alt="SPM Compatible" />
-  <img src="https://img.shields.io/badge/License-Apache--2.0-E784AC.svg?style=flat-square" alt="License Apache 2.0" />
-  <img src="https://img.shields.io/badge/Dependencies-Zero-8E44AD.svg?style=flat-square" alt="Zero Dependencies" />
+  <img src="https://img.shields.io/badge/SwiftUI-原生-00D1AA.svg?style=flat-square&logo=swift&logoColor=white" alt="SwiftUI Native" />
+  <img src="https://img.shields.io/badge/SPM-支持-3E863D.svg?style=flat-square&logo=swift&logoColor=white" alt="SPM Compatible" />
+  <img src="https://img.shields.io/badge/许可证-Apache--2.0-E784AC.svg?style=flat-square" alt="License Apache 2.0" />
+  <img src="https://img.shields.io/badge/依赖-零-8E44AD.svg?style=flat-square" alt="Zero Dependencies" />
 </p>
 
 <p align="center">
-  <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a>
+  <a href="./README.en.md">English</a> | <strong>简体中文</strong>
 </p>
 
 ---
 
-## ✨ Overview
+## ✨ 项目简介
 
-**MatisseSwift** brings the elegance and power of Zhihu's [Matisse](https://github.com/zhihu/Matisse) image/video selector to iOS — reimagined *natively* in **100% SwiftUI** using the modern **Photos framework**, with *zero third-party dependencies*.
+**MatisseSwift** 将知乎开源的著名 Android 图片/视频选择器 [Matisse](https://github.com/zhihu/Matisse) 优雅带到 iOS 平台 —— **100% 纯 SwiftUI 原生实现**，基于最新的 **Photos 框架**，**零第三方依赖**。
 
-Built for iOS 16+, it delivers the same polished experience Android developers have loved for years, but crafted with Swift's type-safety and SwiftUI's declarative nature at its core.
+基于 iOS 16+ 构建，它不仅完美还原了 Android 版本多年来深受开发者喜爱的流畅体验，更充分结合了 Swift 的类型安全和 SwiftUI 声明式编程的优势，为 iOS 开发者提供原生级别的出色体验。
 
 ```swift
 Matisse.choose(.ofImage())
-    .countable(true)
-    .maxSelectable(9)
-    .theme(.zhihu)
-    .spanCount(3)
-    .showPreview(true)
-    .originalable(true, maxSizeMB: 10)
+    .countable(true)                // 显示数字序号
+    .maxSelectable(9)               // 最多选择 9 张
+    .theme(.zhihu)                  // 知乎浅色主题
+    .spanCount(3)                   // 每行 3 列
+    .showPreview(true)              // 开启全屏预览
+    .originalable(true, maxSizeMB: 10) // 原图开关，最大限制 10MB
     .addFilter(GifSizeFilter(minWidth: 320, minHeight: 320, maxSizeInBytes: 5 * .M))
     .onCommit { items, isOriginal in
         self.selectedMedia = items
@@ -46,50 +46,50 @@ Matisse.choose(.ofImage())
 
 ---
 
-## 🚀 Key Features
+## 🚀 核心特性
 
-| Category | Features |
-|----------|----------|
-| 📱 **Native SwiftUI** | Entirely SwiftUI views — no UIKit wrappers, designed for modern iOS |
-| 🖼️ **Media Support** | Images: JPEG, PNG, GIF, HEIC, HEIF, WebP, BMP, TIFF<br>Videos: MP4, MOV, MPEG, 3GP, MKV, AVI |
-| 🎨 **Beautiful Themes** | Built-in **Zhihu** (light blue) & **Dracula** (dark) themes; fully customizable `MatisseTheme` |
-| 🔢 **Smart Selection** | Total / per-image / per-video limits, numbered badges, type-exclusive mode |
-| 🔍 **Full Preview** | Built-in full-screen pager preview — no additional configuration needed |
-| 📐 **Flexible Grid** | Configure fixed span count *or* dynamic expected cell size; adjustable thumbnail scale |
-| 📸 **Camera Support** | Optional capture tile in first grid cell (uses system camera) |
-| 🏞️ **Original Quality** | "Original" toggle with configurable max-size cap for high-resolution selections |
-| 🔌 **Extensible Filters** | Built-in `GifSizeFilter` / `MaxSizeFilter`; easily conform to `MatisseFilter` for custom rules |
-| 🪶 **Zero Dependencies** | No external libraries — uses only Photos, SwiftUI, and AVFoundation from Apple's SDKs |
-
----
-
-## 📸 Screenshots
-
-| Zhihu Theme (Light) | Dracula Theme (Dark) | Preview Pager |
-|:-------------------:|:--------------------:|:-------------:|
-| ![](image/screenshot_zhihu.png) | ![](image/screenshot_dracula.png) | ![](image/screenshot_preview.png) |
+| 分类 | 功能特性 |
+|------|----------|
+| 📱 **纯 SwiftUI 原生** | 完全基于 SwiftUI 构建，无 UIKit 包装，专为现代 iOS 设计 |
+| 🖼️ **完整媒体支持** | 图片: JPEG, PNG, GIF, HEIC, HEIF, WebP, BMP, TIFF<br>视频: MP4, MOV, MPEG, 3GP, MKV, AVI |
+| 🎨 **精美内置主题** | 内置 **知乎蓝** (浅色) & **德古拉** (深色) 双主题；支持完全自定义 `MatisseTheme` |
+| 🔢 **智能选择限制** | 总数量 / 图片单独限制 / 视频单独限制，支持数字序号徽章、媒体类型互斥模式 |
+| 🔍 **全屏预览** | 内置全屏滑动预览，无需额外配置 |
+| 📐 **灵活网格布局** | 支持固定列数或动态计算单元格大小，可调节缩略图缩放比例 |
+| 📸 **拍摄支持** | 可选在第一个格子显示相机入口，直接调用系统相机拍摄 |
+| 🏞️ **原图模式** | 提供"原图"开关，可配置最大文件大小限制 |
+| 🔌 **可扩展过滤器** | 内置 `GifSizeFilter` / `MaxSizeFilter`；遵循 `MatisseFilter` 协议即可实现自定义过滤规则 |
+| 🪶 **零依赖** | 无任何第三方库，仅使用 Apple 原生 SDK: Photos, SwiftUI, AVFoundation |
 
 ---
 
-## ⚙️ Requirements
+## 📸 效果预览
 
-| Platform | Minimum Version |
-|----------|-----------------|
+| 知乎主题 (浅色) | 德古拉主题 (深色) | 全屏预览 |
+|:-----------------:|:------------------:|:--------:|
+| ![](image/1.png) | ![](image/4.png) | ![](image/3.png) |
+
+---
+
+## ⚙️ 系统要求
+
+| 平台 | 最低版本 |
+|------|----------|
 | iOS | **16.0+** |
 | Xcode | **15.0+** |
 | Swift | **5.9+** |
 
 ---
 
-## 📦 Installation
+## 📦 安装方式
 
 ### Swift Package Manager
 
-Add MatisseSwift to your `Package.swift`:
+在 `Package.swift` 中添加依赖：
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/your-username/Matisse.git", branch: "master")
+    .package(url: "https://github.com/REBOOTERS/MatisseSwift.git", branch: "master")
 ],
 targets: [
     .target(
@@ -99,34 +99,34 @@ targets: [
 ]
 ```
 
-**Or in Xcode:**  
-`File → Add Packages...` → paste the repository URL → add to your target.
+**Xcode 中安装：**  
+打开 `File → Add Packages...` → 粘贴仓库 URL → 添加到你的 target。
 
 ---
 
-## 🚦 Permissions
+## 🚦 权限配置
 
-Add these keys to your app's `Info.plist`:
+在 App 的 `Info.plist` 中添加以下键值：
 
 ```xml
-<!-- Required: For reading photos/videos from library -->
+<!-- 必填: 读取相册照片/视频 -->
 <key>NSPhotoLibraryUsageDescription</key>
-<string>Select photos and videos to share</string>
+<string>选择照片和视频用于分享</string>
 
-<!-- Required only if you enable .capture(true): -->
+<!-- 开启 .capture(true) 时需要: -->
 <key>NSPhotoLibraryAddUsageDescription</key>
-<string>Save captured photos to your library</string>
+<string>保存拍摄的照片到相册</string>
 <key>NSCameraUsageDescription</key>
-<string>Take photos and videos</string>
+<string>拍摄照片和视频</string>
 <key>NSMicrophoneUsageDescription</key>
-<string>Record audio for videos</string>
+<string>录制视频音频</string>
 ```
 
 ---
 
-## 🎯 Usage
+## 🎯 使用示例
 
-### Basic Implementation
+### 基础用法
 
 ```swift
 import SwiftUI
@@ -137,7 +137,7 @@ struct ContentView: View {
     @State private var selected: [MediaItem] = []
 
     var body: some View {
-        Button("Select Media") {
+        Button("选择图片") {
             Matisse.choose(.ofImage())
                 .countable(true)
                 .maxSelectable(9)
@@ -156,170 +156,169 @@ struct ContentView: View {
 }
 ```
 
-### Resolving File URLs
+### 获取文件 URL
 
-After selection, obtain actual file URLs asynchronously:
+选择完成后，异步解析获取实际文件路径：
 
 ```swift
 MediaItem.resolveURLs(for: selectedItems) { urls in
     for url in urls.compactMap({ $0 }) {
-        print("File URL: \(url)")
+        print("文件路径: \(url)")
     }
 }
 ```
 
 ---
 
-## ⚙️ Configuration Reference
+## ⚙️ 完整配置列表
 
-The fluent builder API supports all these options:
+链式 Builder API 支持所有以下选项：
 
-| Method | Default | Description |
-|--------|---------|-------------|
-| `.choose(_:exclusive:)` | `.ofImage()` | Restrict allowed MIME types; `exclusive: true` prevents mixing images & videos |
-| `.countable(_:)` | `false` | Show numbered selection badges (1, 2, 3...) |
-| `.maxSelectable(_:)` | `9` | Maximum total selectable items |
-| `.maxImageSelectable(_:)` | `0` (unlimited) | Separate limit for images |
-| `.maxVideoSelectable(_:)` | `0` (unlimited) | Separate limit for videos |
-| `.spanCount(_:)` | `3` | Number of columns in the grid |
-| `.gridExpectedSize(_:)` | — | Instead of spanCount, specify approximate cell size |
-| `.thumbnailScale(_:)` | `0.85` | Thumbnail quality (0.1 - 1.0) — smaller = faster, lower quality |
-| `.showPreview(_:)` | `true` | Enable tap-to-fullscreen-preview pager |
-| `.originalable(_:maxSizeMB:)` | `false` | Show "Original" toggle; optionally cap maximum file size |
-| `.capture(_:)` | `false` | Show camera tile as first grid cell |
-| `.theme(_:)` | `.zhihu` | Choose `.zhihu` (light), `.dracula` (dark), or custom `MatisseTheme` |
-| `.addFilter(_:)` | — | Append a custom `MatisseFilter` to validate items |
-| `.onCommit(_:)` | — | Called when user confirms selection: `([MediaItem], Bool) -> Void` |
-| `.onCancel(_:)` | — | Called when user cancels |
-| `.onChanged(_:)` | — | Called on every selection change: `([MediaItem]) -> Void` |
+| 方法 | 默认值 | 说明 |
+|------|--------|------|
+| `.choose(_:exclusive:)` | `.ofImage()` | 选择允许的 MIME 类型；`exclusive: true` 禁止图片和视频混选 |
+| `.countable(_:)` | `false` | 显示数字序号徽章 (1, 2, 3...) |
+| `.maxSelectable(_:)` | `9` | 最大选择总数 |
+| `.maxImageSelectable(_:)` | `0` (无限制) | 图片单独选择上限 |
+| `.maxVideoSelectable(_:)` | `0` (无限制) | 视频单独选择上限 |
+| `.spanCount(_:)` | `3` | 网格列数 |
+| `.gridExpectedSize(_:)` | — | 不指定列数，根据期望的单元格大小自动计算列数 |
+| `.thumbnailScale(_:)` | `0.85` | 缩略图质量缩放 (0.1 - 1.0)，越小加载越快 |
+| `.showPreview(_:)` | `true` | 允许点击进入全屏预览 |
+| `.originalable(_:maxSizeMB:)` | `false` | 显示"原图"开关，可指定最大文件大小限制 |
+| `.capture(_:)` | `false` | 在第一个格子显示相机拍摄入口 |
+| `.theme(_:)` | `.zhihu` | 选择 `.zhihu` (浅色), `.dracula` (深色)，或传入自定义 `MatisseTheme` |
+| `.addFilter(_:)` | — | 添加自定义 `MatisseFilter` 对项目进行校验 |
+| `.onCommit(_:)` | — | 用户确认选择后回调: `([MediaItem], Bool) -> Void` |
+| `.onCancel(_:)` | — | 用户取消选择回调 |
+| `.onChanged(_:)` | — | 每次选择变化回调: `([MediaItem]) -> Void` |
 
 ---
 
-## 🎭 MIME Type Presets
+## 🎭 MIME 类型预设
 
-Use these convenience set constructors for common filtering:
+使用这些便捷构造器快速过滤类型：
 
 ```swift
-.choose(.ofImage())   // All still images
-.choose(.ofVideo())   // All video formats
-.choose(.ofGif())     // Animated GIFs only
-.choose(.ofAll())     // Every supported media type
-.choose([.jpeg, .png, .heic]) // Custom subset
+.choose(.ofImage())   // 所有静态图片
+.choose(.ofVideo())   // 所有视频格式
+.choose(.ofGif())     // 仅 GIF 动图
+.choose(.ofAll())     // 支持的所有媒体类型
+.choose([.jpeg, .png, .heic]) // 自定义类型子集
 ```
 
 ---
 
-## 🔧 Custom Filters
+## 🔧 自定义过滤器
 
-Create your own validation rules by conforming to `MatisseFilter`:
+遵循 `MatisseFilter` 协议即可创建自己的校验规则：
 
 ```swift
-struct LandscapeOnlyFilter: MatisseFilter {
+struct OnlyLandscapeFilter: MatisseFilter {
     func filter(item: MediaItem) -> FilterResult {
         if item.pixelWidth > item.pixelHeight {
             return .passed
         } else {
-            return .failed(reason: "Only landscape photos allowed")
+            return .failed(reason: "仅允许横版照片")
         }
     }
 }
 
-// Use it:
-.addFilter(LandscapeOnlyFilter())
+// 使用方式：
+.addFilter(OnlyLandscapeFilter())
 ```
 
-Built-in filters included:
-- `GifSizeFilter(minWidth:minHeight:maxSizeInBytes:)`
-- `MaxSizeFilter(maxSizeMB:)`
+内置过滤器：
+- `GifSizeFilter(minWidth:minHeight:maxSizeInBytes:)` - GIF 尺寸/大小过滤
+- `MaxSizeFilter(maxSizeMB:)` - 最大文件大小过滤
 
 ---
 
-## 🏗️ Architecture
+## 🏗️ 架构设计
 
-MatisseSwift follows a clean, unidirectional data-flow architecture:
+MatisseSwift 采用清晰的单向数据流架构：
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│                    Matisse (Entry)                      │
-│            Fluent builder, global namespace             │
+│                    Matisse (入口)                       │
+│               链式 Builder，全局命名空间                │
 └───────────────────────────┬─────────────────────────────┘
                             │
 ┌───────────────────────────▼─────────────────────────────┐
 │               MatisseConfiguration                      │
-│   Immutable (during session) config values + theme      │
+│        会话内不可变配置值 + 主题样式                     │
 └───────────────────────────┬─────────────────────────────┘
                             │
 ┌───────────────────────────▼─────────────────────────────┐
 │                 SelectionState                          │
-│ ObservableObject: selected items, validation, callbacks │
+│ ObservableObject: 选中项、校验逻辑、回调分发            │
 └───────────────────────────┬─────────────────────────────┘
                             │
         ┌───────────────────┼───────────────────┐
         ▼                   ▼                   ▼
 ┌──────────────┐  ┌──────────────────┐  ┌──────────────┐
-│  MediaLoader │  │     Views        │  │   Filters    │
-│  Photos API  │  │  SwiftUI hierarchy│  │  Validation  │
-│  Queries     │  │  Grid, Toolbar,  │  │  Rules       │
-│  Image Req   │  │  Pager, Cells    │  │              │
+│  MediaLoader │  │     视图层       │  │   过滤器     │
+│ Photos API   │  │ SwiftUI 层级     │  │ 校验规则     │
+│ 查询 + 缓存  │  │ 网格/工具栏/预览 │  │              │
 └──────────────┘  └──────────────────┘  └──────────────┘
 ```
 
-- **`MediaLoader`**: Thin wrapper around `PHCachingImageManager` for performant thumbnail/preview caching
-- **`SelectionState`**: Single source of truth — handles toggle, limit enforcement, filter validation
-- **Views**: Small, composable SwiftUI components — no view controllers
-- **`MatisseTheme`**: Color palette is fully public — design your own appearance
+- **`MediaLoader`**: 轻量封装 `PHCachingImageManager`，高性能缩略图/预览缓存
+- **`SelectionState`**: 单一数据源，处理选择切换、数量限制、过滤器校验
+- **视图层**: 小巧可组合的 SwiftUI 组件，无视图控制器
+- **`MatisseTheme`**: 调色板完全公开，轻松实现自定义外观
 
 ---
 
-## 🧪 Try the Demo
+## 🧪 运行 Demo
 
-A complete runnable demo is included in `MatisseSwift/Demo/`:
+`MatisseSwift/Demo/` 目录下包含完整可运行的演示 App：
 
 ```bash
 open MatisseSwift/Demo/MatisseDemo.xcodeproj
 ```
 
-Select an iOS 16+ simulator and hit Run (⌘R). The demo includes:
-- Theme toggle between Zhihu (light) and Dracula (dark)
-- Full grid + preview flow
-- Selected thumbnails displayed on main screen
+选择 iOS 16+ 模拟器，点击运行 (⌘R)。Demo 包含：
+- 知乎浅色/德古拉深色主题切换
+- 完整网格 + 预览流程演示
+- 主屏幕显示已选中缩略图
 
 ---
 
-## 📂 Project Structure
+## 📂 项目结构
 
 ```
 MatisseSwift/
-├── Package.swift                    # SPM package manifest
+├── Package.swift                    # SPM 包描述
 ├── Sources/MatisseSwift/
-│   ├── Matisse.swift                # Entry point, builder, URL resolution helpers
+│   ├── Matisse.swift                # 入口类、Builder API、URL 解析工具
 │   ├── Models/
-│   │   ├── MimeType.swift           # Media type definitions + presets
-│   │   ├── MediaItem.swift          # PHAsset wrapper, Identifiable
-│   │   ├── Album.swift              # Album model abstraction
-│   │   └── MatisseConfiguration.swift  # All configuration parameters
-│   ├── Loader/MediaLoader.swift     # Photos.framework queries + image requests
-│   ├── State/SelectionState.swift   # Observable selection state + validation
-│   ├── Theme/MatisseTheme.swift     # Zhihu/Dracula palettes + theming protocol
-│   ├── Filters/MatisseFilter.swift  # Filter protocol + built-in implementations
+│   │   ├── MimeType.swift           # 媒体类型定义 + 预设集合
+│   │   ├── MediaItem.swift          # PHAsset 包装，遵循 Identifiable
+│   │   ├── Album.swift              # 相册模型抽象
+│   │   └── MatisseConfiguration.swift  # 所有配置参数
+│   ├── Loader/MediaLoader.swift     # Photos.framework 查询 + 图片请求
+│   ├── State/SelectionState.swift   # 可观察选择状态 + 校验逻辑
+│   ├── Theme/MatisseTheme.swift     # 主题配色定义
+│   ├── Filters/MatisseFilter.swift  # 过滤器协议 + 内置实现
 │   └── Views/
-│       ├── MatissePicker.swift      # Container view, camera sheet
-│       ├── TopToolbar.swift         # Cancel / album dropdown
-│       ├── BottomToolbar.swift      # Preview / Original / Apply
-│       ├── AlbumDropdown.swift      # Album selector menu
-│       ├── MediaGrid.swift          # LazyVGrid container
-│       ├── MediaGridCell.swift      # Individual cell + checkmark
-│       ├── CheckView.swift          # Selection badge (with number)
-│       └── PreviewPager.swift       # Full-screen preview pager
-└── Demo/MatisseDemo/                # Demo app
+│       ├── MatissePicker.swift      # 主容器视图 + 相机 sheet
+│       ├── TopToolbar.swift         # 取消/相册选择下拉
+│       ├── BottomToolbar.swift      # 预览/原图/确认按钮
+│       ├── AlbumDropdown.swift      # 相册选择菜单
+│       ├── MediaGrid.swift          # LazyVGrid 容器
+│       ├── MediaGridCell.swift      # 单元格 + 选择勾选
+│       ├── CheckView.swift          # 选择徽章（支持数字）
+│       └── PreviewPager.swift       # 全屏预览分页
+└── Demo/MatisseDemo/                # Demo 应用
 ```
 
 ---
 
-## 📜 License
+## 📜 开源许可
 
     Copyright 2017 Zhihu Inc.
-    Swift port: Copyright 2026
+    Swift 移植版: Copyright 2026
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -335,12 +334,12 @@ MatisseSwift/
 
 ---
 
-## 🙏 Acknowledgements
+## 🙏 致谢
 
-This library is a Swift/SwiftUI re-implementation of the original Android [Matisse](https://github.com/zhihu/Matisse) by Zhihu Inc. API design and UX patterns are faithfully adapted for iOS, with permission.
+本库是基于知乎开源的 Android 版 [Matisse](https://github.com/zhihu/Matisse) 使用 Swift/SwiftUI 重新实现的 iOS 版本。API 设计和用户体验模式均经过适配忠实地还原到 iOS 平台。
 
-Inspired by [Laevatein](https://github.com/nohana/Laevatein) for the original Android concept.
+Android 版设计灵感来源于 [Laevatein](https://github.com/nohana/Laevatein)。
 
 <p align="center">
-  Made with ❤️ using SwiftUI
+  用 ❤️ 和 SwiftUI 打造
 </p>
