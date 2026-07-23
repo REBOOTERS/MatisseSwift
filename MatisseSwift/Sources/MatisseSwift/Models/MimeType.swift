@@ -1,4 +1,4 @@
-﻿// Copyright 2017 Zhihu Inc.
+// Copyright 2017 Zhihu Inc.
 // Swift port for iOS (SwiftUI) - MatisseSwift
 // Licensed under the Apache License, Version 2.0
 
@@ -31,10 +31,9 @@ public enum MimeType: String, CaseIterable, Hashable {
     case _3gpp2    = "video/3gpp2"
     case mkv       = "video/x-matroska"
     case avi       = "video/x-msvideo"
-    case mov       = "video/quicktime"
 
     public static let imageSet: Set<MimeType> = [.jpeg, .png, .gif, .bmp, .webp, .heic, .heif, .tiff]
-    public static let videoSet: Set<MimeType> = [.mpeg, .mp4, .quicktime, .mov, ._3gpp, ._3gpp2, .mkv, .avi]
+    public static let videoSet: Set<MimeType> = [.mpeg, .mp4, .quicktime, ._3gpp, ._3gpp2, .mkv, .avi]
     public static let gifSet: Set<MimeType>   = [.gif]
     public static let all: Set<MimeType>      = Set(MimeType.allCases)
 
@@ -46,7 +45,7 @@ public enum MimeType: String, CaseIterable, Hashable {
     public var kind: MediaKind {
         switch self {
         case .gif: return .gif
-        case .mpeg, .mp4, .quicktime, .mov, ._3gpp, ._3gpp2, .mkv, .avi: return .video
+        case .mpeg, .mp4, .quicktime, ._3gpp, ._3gpp2, .mkv, .avi: return .video
         default: return .image
         }
     }
@@ -84,4 +83,12 @@ public enum MimeType: String, CaseIterable, Hashable {
         default: return nil
         }
     }
+}
+
+/// Convenience extensions so you can write `.ofImage()` instead of `MimeType.ofImage()`
+public extension Set where Element == MimeType {
+    static func ofImage() -> Set<MimeType> { MimeType.imageSet }
+    static func ofVideo() -> Set<MimeType> { MimeType.videoSet }
+    static func ofGif()   -> Set<MimeType> { MimeType.gifSet }
+    static func ofAll()   -> Set<MimeType> { MimeType.all }
 }

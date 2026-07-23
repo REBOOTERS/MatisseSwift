@@ -65,7 +65,7 @@ struct MediaGridCell: View {
                 HStack {
                     Spacer()
                     Button(action: { handleTap() }) {
-                        let number: Int? = selection.countable
+                        let number: Int? = selection.config.countable
                             ? (selection.index(of: item).map { $0 + 1 })
                             : nil
                         CheckView(
