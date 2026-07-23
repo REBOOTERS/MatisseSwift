@@ -17,6 +17,10 @@
   <img src="https://img.shields.io/badge/Dependencies-Zero-8E44AD.svg?style=flat-square" alt="Zero Dependencies" />
 </p>
 
+<p align="center">
+  <strong>English</strong> | <a href="./README.zh-CN.md">简体中文</a>
+</p>
+
 ---
 
 ## ✨ Overview
