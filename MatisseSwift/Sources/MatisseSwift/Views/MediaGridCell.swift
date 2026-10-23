@@ -85,6 +85,7 @@ struct MediaGridCell: View {
     }
 
     private func loadThumb() {
+        item.refineMimeTypeIfNeeded()
         guard !item.isCapture, item.thumbnail == nil else { return }
         requestID = MediaLoader.loadThumbnail(for: item, targetSize: itemSize) { img in
             item.thumbnail = img

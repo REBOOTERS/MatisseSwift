@@ -63,6 +63,21 @@ public enum MimeType: String, CaseIterable, Hashable {
         }
     }
 
+    /// Cheap classification from `PHAsset.mediaType` alone — reads only the
+    /// materialized attributes carried by the fetch result, so it is safe to
+    /// call for every asset while listing media. The exact image subtype
+    /// (notably GIF) is resolved later per visible cell via
+    /// `MediaItem.refineMimeTypeIfNeeded()`, which pays one photo-daemon
+    /// round trip (`PHAssetResource.assetResources(for:)`) — affordable for
+    /// dozens of on-screen cells, ruinous for tens of thousands of assets.
+    public static func approximate(for mediaType: PHAssetMediaType) -> MimeType? {
+        switch mediaType {
+        case .image: return .jpeg
+        case .video: return .mp4
+        default: return nil
+        }
+    }
+
     public static func fromExtension(_ ext: String) -> MimeType? {
         switch ext.lowercased() {
         case "jpg", "jpeg": return .jpeg

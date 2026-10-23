@@ -34,6 +34,7 @@ public enum MediaLoader {
         completion: @escaping ([Album]) -> Void
     ) {
         DispatchQueue.global(qos: .userInitiated).async {
+            let options = makeAssetsOptions(allowedMimeTypes: allowedMimeTypes)
             let smartAlbums = PHAssetCollection.fetchAssetCollections(
                 with: .smartAlbum, subtype: .any, options: nil
             )
@@ -42,32 +43,18 @@ public enum MediaLoader {
             )
 
             var albums: [Album] = []
-            let options = makeAssetsOptions()
 
-            // Build "All Media" album first
+            // The mime filter is baked into the fetch options, so the result only
+            // contains allowed assets: count/cover need no per-asset enumeration.
             let allResult = PHAsset.fetchAssets(with: options)
-            var allCover: PHAsset?
-            var allCount = 0
-            allResult.enumerateObjects { asset, _, stop in
-                if shouldInclude(asset: asset, allowedMimeTypes: allowedMimeTypes) {
-                    if allCover == nil { allCover = asset }
-                    allCount += 1
-                }
-            }
-            if allCount > 0 {
-                albums.append(Album.allAlbum(count: allCount, cover: allCover))
+            if allResult.count > 0 {
+                albums.append(Album.allAlbum(count: allResult.count, cover: allResult.firstObject))
             }
 
             func process(_ result: PHFetchResult<PHAssetCollection>) {
                 result.enumerateObjects { collection, _, _ in
                     let assets = PHAsset.fetchAssets(in: collection, options: options)
-                    var hasAny = false
-                    assets.enumerateObjects { asset, _, _ in
-                        if shouldInclude(asset: asset, allowedMimeTypes: allowedMimeTypes) {
-                            hasAny = true
-                        }
-                    }
-                    if hasAny {
+                    if assets.count > 0 {
                         albums.append(Album(collection: collection, assets: assets))
                     }
                 }
@@ -99,18 +86,20 @@ public enum MediaLoader {
         completion: @escaping ([MediaItem]) -> Void
     ) {
         DispatchQueue.global(qos: .userInitiated).async {
+            let options = makeAssetsOptions(allowedMimeTypes: allowedMimeTypes)
             let result: PHFetchResult<PHAsset>
             if let album = album, !album.isAll, let collection = album.collection {
-                result = PHAsset.fetchAssets(in: collection, options: makeAssetsOptions())
+                result = PHAsset.fetchAssets(in: collection, options: options)
             } else {
-                result = PHAsset.fetchAssets(with: makeAssetsOptions())
+                result = PHAsset.fetchAssets(with: options)
             }
 
+            // The fetch is already filtered by media type; MediaItem reads only
+            // materialized PHAsset attributes (no PHAssetResource round trips).
             var items: [MediaItem] = []
+            items.reserveCapacity(result.count)
             result.enumerateObjects { asset, _, _ in
-                if shouldInclude(asset: asset, allowedMimeTypes: allowedMimeTypes) {
-                    items.append(MediaItem(asset: asset))
-                }
+                items.append(MediaItem(asset: asset))
             }
             DispatchQueue.main.async { completion(items) }
         }
@@ -172,15 +161,28 @@ public enum MediaLoader {
 
     // MARK: - Helpers
 
-    private static func makeAssetsOptions() -> PHFetchOptions {
+    private static func makeAssetsOptions(allowedMimeTypes: Set<MimeType> = .ofAll()) -> PHFetchOptions {
         let options = PHFetchOptions()
         options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
+        options.predicate = makeMediaTypePredicate(for: allowedMimeTypes)
         return options
     }
 
-    private static func shouldInclude(asset: PHAsset, allowedMimeTypes: Set<MimeType>) -> Bool {
-        guard let mime = MimeType.from(asset: asset) else { return false }
-        return allowedMimeTypes.contains(mime)
+    /// Filtering at fetch level mirrors Android Matisse's `MEDIA_TYPE IN (...)`
+    /// selection: the photo daemon returns only allowed assets, so no per-asset
+    /// mime resolution (PHAssetResource) is ever needed while listing media.
+    private static func makeMediaTypePredicate(for allowedMimeTypes: Set<MimeType>) -> NSPredicate {
+        var mediaTypes = Set<PHAssetMediaType>()
+        for mime in allowedMimeTypes {
+            switch mime.kind {
+            case .video: mediaTypes.insert(.video)
+            case .image, .gif: mediaTypes.insert(.image)
+            }
+        }
+        if mediaTypes.isEmpty {
+            return NSPredicate(value: false)
+        }
+        return NSPredicate(format: "mediaType IN %@", mediaTypes.map { $0.rawValue })
     }
 }
 

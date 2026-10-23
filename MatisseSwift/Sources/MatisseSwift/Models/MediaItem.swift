@@ -11,7 +11,9 @@ public final class MediaItem: Identifiable, Hashable, ObservableObject {
 
     public let id: String
     public let asset: PHAsset?
-    public let mimeType: MimeType?
+    /// Approximate mime type, later refined to the exact one (e.g. GIF) for
+    /// cells that become visible — see `refineMimeTypeIfNeeded()`.
+    @Published public var mimeType: MimeType?
     public let isCapture: Bool
     public let duration: TimeInterval
     public let fileSize: Int64
@@ -47,7 +49,7 @@ public final class MediaItem: Identifiable, Hashable, ObservableObject {
         self.pixelHeight = asset.pixelHeight
         self.creationDate = asset.creationDate
         self.fileSize = 0
-        self.mimeType = MimeType.from(asset: asset)
+        self.mimeType = MimeType.approximate(for: asset.mediaType)
     }
 
     private init(id: String, asset: PHAsset?, mimeType: MimeType?, isCapture: Bool,
@@ -82,6 +84,19 @@ public final class MediaItem: Identifiable, Hashable, ObservableObject {
         let minutes = total / 60
         let seconds = total % 60
         return String(format: "%d:%02d", minutes, seconds)
+    }
+
+    private var mimeRefined = false
+
+    /// Upgrades the approximate mime type to the exact one (image → gif/png/…)
+    /// by resolving `PHAssetResource` once. That resolution is a synchronous
+    /// photo-daemon round trip, so this must only be called for items whose
+    /// grid cell actually became visible — never during bulk listing.
+    public func refineMimeTypeIfNeeded() {
+        guard !mimeRefined, let asset else { return }
+        mimeRefined = true
+        guard let refined = MimeType.from(asset: asset), refined != mimeType else { return }
+        mimeType = refined
     }
 
     public static func == (lhs: MediaItem, rhs: MediaItem) -> Bool {
