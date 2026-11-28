@@ -10,6 +10,7 @@ struct MediaGrid: View {
     let theme: MatisseTheme
     let showCapture: Bool
     var onCapture: () -> Void
+    var onPreview: (MediaItem) -> Void
 
     @State private var itemSize: CGSize = .init(width: 100, height: 100)
 
@@ -34,7 +35,8 @@ struct MediaGrid: View {
                         MediaGridCell(item: item,
                                       selection: selection,
                                       theme: theme,
-                                      itemSize: CGSize(width: cellSize, height: cellSize))
+                                      itemSize: CGSize(width: cellSize, height: cellSize),
+                                      onPreview: { onPreview(item) })
                     }
                 }
                 .padding(spacing)

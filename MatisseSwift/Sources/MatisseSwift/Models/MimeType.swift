@@ -50,7 +50,13 @@ public enum MimeType: String, CaseIterable, Hashable {
         }
     }
 
+    /// Counts how many times the exact per-asset resolution ran — each call is
+    /// a synchronous photo-daemon round trip, so this number should stay near
+    /// zero during bulk listing and grow only with on-screen cells.
+    public static var resourceLookups = 0
+
     public static func from(asset: PHAsset) -> MimeType? {
+        resourceLookups += 1
         let resources = PHAssetResource.assetResources(for: asset)
         if let first = resources.first {
             let ext = (first.originalFilename as NSString).pathExtension.lowercased()

@@ -28,6 +28,7 @@ public struct MatissePicker: View {
     @State private var mediaItems: [MediaItem] = []
     @State private var albumsOpen = false
     @State private var previewSelected = false
+    @State private var previewItem: MediaItem?
     @State private var permissionDenied = false
     @State private var showingCamera = false
     @State private var toastTimer: Timer?
@@ -54,7 +55,8 @@ public struct MatissePicker: View {
                         selection: selection,
                         theme: theme,
                         showCapture: selection.config.captureEnabled,
-                        onCapture: { showingCamera = true }
+                        onCapture: { showingCamera = true },
+                        onPreview: { previewItem = $0 }
                     )
                     if albumsOpen {
                         AlbumDropdown(albums: albums,
@@ -67,6 +69,19 @@ public struct MatissePicker: View {
                     }
                 }
                 .frame(maxHeight: .infinity)
+                // Single-item preview: tapping a grid cell opens just that item;
+                // the check button inside still toggles the selection.
+                .sheet(item: $previewItem) { item in
+                    PreviewPager(
+                        items: [item],
+                        selection: selection,
+                        theme: theme,
+                        isPresented: Binding(
+                            get: { previewItem != nil },
+                            set: { if !$0 { previewItem = nil } }
+                        )
+                    )
+                }
 
                 BottomToolbar(
                     selection: selection,

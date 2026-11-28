@@ -38,14 +38,21 @@ struct DemoView: View {
                 ScrollView {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3)) {
                         ForEach(selected) { item in
-                            ZStack {
-                                if let thumb = item.thumbnail {
-                                    Image(uiImage: thumb).resizable().scaledToFill()
-                                } else {
-                                    Color.gray.opacity(0.2)
+                            // The container (not the image) defines the cell
+                            // size: a plain frame around a scaledToFill image
+                            // only pins height, letting each image stretch the
+                            // cell by its own aspect ratio and break the grid.
+                            Color.gray.opacity(0.2)
+                                .frame(height: 100)
+                                .frame(maxWidth: .infinity)
+                                .overlay {
+                                    if let thumb = item.thumbnail {
+                                        Image(uiImage: thumb)
+                                            .resizable()
+                                            .scaledToFill()
+                                    }
                                 }
-                            }
-                            .frame(height: 100).clipped().cornerRadius(6)
+                                .clipShape(RoundedRectangle(cornerRadius: 6))
                         }
                     }
                     .padding()
@@ -54,6 +61,13 @@ struct DemoView: View {
             }
             .navigationTitle("MatisseSwift")
             .navigationBarTitleDisplayMode(.inline)
+            .onAppear {
+                // Test hook: auto-open the picker so the load path can be
+                // measured headlessly, e.g. `simctl launch <app> --auto-open-picker`.
+                if ProcessInfo.processInfo.arguments.contains("--auto-open-picker") {
+                    openPicker()
+                }
+            }
         }
         .sheet(isPresented: $showPicker) {
             Matisse.presentedView()

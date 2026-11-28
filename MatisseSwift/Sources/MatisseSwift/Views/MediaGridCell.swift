@@ -9,6 +9,7 @@ struct MediaGridCell: View {
     @ObservedObject var selection: SelectionState
     let theme: MatisseTheme
     let itemSize: CGSize
+    var onPreview: () -> Void
 
     @State private var requestID: PHImageRequestID?
 
@@ -26,7 +27,7 @@ struct MediaGridCell: View {
             .frame(width: itemSize.width, height: itemSize.height)
             .clipped()
             .contentShape(Rectangle())
-            .onTapGesture { handleTap() }
+            .onTapGesture { onPreview() }
             .onAppear { loadThumb() }
             .onDisappear { cancelLoad() }
 

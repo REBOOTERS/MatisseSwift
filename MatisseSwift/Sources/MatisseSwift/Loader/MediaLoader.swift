@@ -22,11 +22,15 @@ public enum MediaLoader {
     public static func loadAlbums(
         allowedMimeTypes: Set<MimeType> = .ofImage()
     ) async -> [Album] {
-        await withCheckedContinuation { continuation in
+        let start = CFAbsoluteTimeGetCurrent()
+        let result = await withCheckedContinuation { continuation in
             loadAlbumsSync(allowedMimeTypes: allowedMimeTypes) { albums in
                 continuation.resume(returning: albums)
             }
         }
+        print(String(format: "[MatissePerf] loadAlbums: %.0f ms, albums: %d, exact mime lookups so far: %d",
+                     (CFAbsoluteTimeGetCurrent() - start) * 1000, result.count, MimeType.resourceLookups))
+        return result
     }
 
     private static func loadAlbumsSync(
@@ -73,11 +77,15 @@ public enum MediaLoader {
         in album: Album?,
         allowedMimeTypes: Set<MimeType> = .ofImage()
     ) async -> [MediaItem] {
-        await withCheckedContinuation { continuation in
+        let start = CFAbsoluteTimeGetCurrent()
+        let items = await withCheckedContinuation { continuation in
             loadAssetsSync(in: album, allowedMimeTypes: allowedMimeTypes) { items in
                 continuation.resume(returning: items)
             }
         }
+        print(String(format: "[MatissePerf] loadAssets: %.0f ms, items: %d, exact mime lookups so far: %d",
+                     (CFAbsoluteTimeGetCurrent() - start) * 1000, items.count, MimeType.resourceLookups))
+        return items
     }
 
     private static func loadAssetsSync(
@@ -157,6 +165,50 @@ public enum MediaLoader {
     public static func cancelRequest(_ id: PHImageRequestID?) {
         guard let id = id else { return }
         PHImageManager.default().cancelImageRequest(id)
+    }
+
+    /// Loads a GIF asset as an animated UIImage. PHImageManager renders only a
+    /// single static frame, so the original GIF data is fetched instead and
+    /// decoded frame-by-frame with ImageIO.
+    @discardableResult
+    public static func loadAnimatedGif(for item: MediaItem,
+                                       completion: @escaping (UIImage?) -> Void) -> PHImageRequestID? {
+        guard let asset = item.asset else {
+            completion(nil)
+            return nil
+        }
+        let options = PHImageRequestOptions()
+        options.isNetworkAccessAllowed = true
+        options.version = .original
+        options.deliveryMode = .highQualityFormat
+        return PHImageManager.default().requestImageDataAndOrientation(for: asset, options: options) { data, _, _, _ in
+            let image = data.flatMap { animatedImage(fromGifData: $0) }
+            DispatchQueue.main.async { completion(image) }
+        }
+    }
+
+    /// Decodes every frame of GIF data into a `UIImage.animatedImage`.
+    /// Frame delays are averaged across the total duration, which is close
+    /// enough for preview purposes.
+    private static func animatedImage(fromGifData data: Data) -> UIImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        let count = CGImageSourceGetCount(source)
+        guard count > 1 else { return UIImage(data: data) }  // single frame: show it statically
+
+        var frames: [UIImage] = []
+        var totalDuration: Double = 0
+        for index in 0..<count {
+            guard let cgImage = CGImageSourceCreateImageAtIndex(source, index, nil) else { continue }
+            frames.append(UIImage(cgImage: cgImage))
+            if let properties = CGImageSourceCopyPropertiesAtIndex(source, index, nil) as? [CFString: Any],
+               let gif = properties[kCGImagePropertyGIFDictionary] as? [CFString: Any],
+               let delay = gif[kCGImagePropertyGIFDelayTime] as? Double ?? gif[kCGImagePropertyGIFUnclampedDelayTime] as? Double {
+                totalDuration += delay
+            }
+        }
+        guard !frames.isEmpty else { return nil }
+        let duration = totalDuration > 0 ? totalDuration : Double(frames.count) * 0.1
+        return UIImage.animatedImage(with: frames, duration: duration)
     }
 
     // MARK: - Helpers
