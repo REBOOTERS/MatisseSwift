@@ -3,6 +3,7 @@
 > 日期：2026-10-23
 > 影响范围：`MatisseSwift` iOS 端选择器（`MediaLoader` / `MimeType` / `MediaItem`）
 > 现象：Demo 运行后点击"加载图片"（Pick media），需要很长时间才能看到相册网格内容；照片库越大越慢，呈明显线性甚至倍数放大。
+> 实测结论：2686 项资产的库上，从打开到网格可渲染 ≈ 54 秒；修复后 ≈ 0.3 秒。
 
 ---
 
@@ -140,9 +141,34 @@ public func refineMimeTypeIfNeeded() {
 | 网格列表构建 | 2N 次 | 0 次（只读物化属性） |
 | GIF 精确识别 | N 次 | 可见 cell 数（≈ 数十次） |
 
-预期效果：打开选择器从"几十秒"降到亚秒级（剩余成本是一次系统原生的 fetch 查询 + 构建 `MediaItem` 数组）。
+## 五、日志实测：修复前 54 秒 → 修复后 0.2 秒
 
-## 五、踩坑记录：`PHAsset` 并没有 `uniformTypeIdentifier`
+光有成本模型推算还不够，我们给加载链路加了计时日志直接做了 A/B 实测（这也是本文最有说服力的部分）。
+
+**测量方法**：
+
+1. `MediaLoader.loadAlbums` / `loadAssets` 的 async 入口处打 `[MatissePerf]` 日志，输出耗时、条目数和精确 mime 解析的累计次数（`MimeType.resourceLookups` 计数器）；
+2. Demo 增加 `--auto-open-picker` 启动参数，`onAppear` 时自动打开选择器，绕开"无头模拟器无法点击 UI"的问题；
+3. `simctl addmedia` 向模拟器相册灌入约 1000 张测试图（连同系统自带内容共 2686 项资产）；
+4. 用 `git checkout d6a0f67 -- <旧版四个文件>` 切回修复前实现，加同样的日志分别编译测量，再恢复。
+
+**实测结果**（iOS 模拟器，2686 项资产，6 个相册）：
+
+| 指标 | 修复前 | 修复后 |
+|---|---|---|
+| `loadAlbums` | **37,347 ms** | 246 ms |
+| `loadAssets` | **16,791 ms** | 77 ms |
+| 精确 mime 解析（守护进程往返） | 13,547 次 | **0 次** |
+| 从打开到网格可渲染 | ≈ 54 秒 | ≈ 0.3 秒 |
+
+两个数字精确印证了根因分析：
+
+- 修复前 `loadAssets` 的解析次数增量 = 13,547 − 8,175 = **5,372 = 2 × 2686**——每个资产在 `shouldInclude` 和 `MediaItem.init` 各解析一次，分毫不差；
+- 修复前单次解析平均 ≈ 3~4.6ms，与"`PHAssetResource.assetResources(for:)` 是一次同步 XPC 往返、毫秒级成本"的判断一致。13.5k 次 × 毫秒级 = 用户看到的"很长时间"。
+
+值得一提的是：真实设备上照片库往往是模拟器的几倍到几十倍，且相册更多，修复前的耗时只会更糟——这正是 Demo 里"点加载图片要等很久"的完整解释。
+
+## 六、踩坑记录：`PHAsset` 并没有 `uniformTypeIdentifier`
 
 第一版修复我走了一条弯路：设想直接读 `asset.uniformTypeIdentifier`（以为它是 fetch 自带的物化属性）来替代文件名后缀解析。结果编译直接报错：
 
@@ -152,13 +178,22 @@ error: value of type 'PHAsset' has no member 'uniformTypeIdentifier'
 
 这个属性**在 `PHAssetResource` 上，不在 `PHAsset` 上**——要拿它就必须先做一次 `assetResources(for:)` 调用，等于绕回原点。这也解释了为什么最终方案是"`mediaType` 近似 + 可见 cell 懒精化"，而不是"一个便宜的唯一类型标识"。`PHAsset` 上真正零成本可用的类型信息，只有 `mediaType` 和 `mediaSubtypes`（而 GIF 恰好不是一种 subtype）。
 
-## 六、验证
+## 七、验证
 
-1. **编译**：`xcodebuild -project Demo/MatisseDemo.xcodeproj -sdk iphonesimulator build` 通过。
-2. **运行**：安装到已启动的模拟器，授予相册权限、`simctl addmedia` 灌入测试图片后启动，App 正常渲染。
-3. **谓词逻辑**：用独立 Swift 脚本对 `NSPredicate(format: "mediaType IN %@")` 做了 7 组评估（图片/视频/混合/空集合），全部符合预期——特别是空 MIME 集合返回 `NSPredicate(value: false)`，保证不会错误地全量放行。
+1. **日志 A/B 实测**（见第五节）：同一台模拟器、同一份相册数据，新旧实现各跑一遍，54 秒 → 0.3 秒，mime 解析 13,547 次 → 0 次。
+2. **编译**：`xcodebuild -project Demo/MatisseDemo.xcodeproj -sdk iphonesimulator build` 通过。
+3. **运行**：安装到已启动的模拟器，授予相册权限、`simctl addmedia` 灌入测试图片后启动，App 正常渲染。
+4. **谓词逻辑**：用独立 Swift 脚本对 `NSPredicate(format: "mediaType IN %@")` 做了 7 组评估（图片/视频/混合/空集合），全部符合预期——特别是空 MIME 集合返回 `NSPredicate(value: false)`，保证不会错误地全量放行。
 
-## 七、经验总结
+测量用的 `[MatissePerf]` 日志和 `--auto-open-picker` 启动参数保留在了代码里，后续回归可以随时复测：
+
+```bash
+xcrun simctl launch --console-pty <device> com.zhihu.matisse.MatisseDemo --auto-open-picker
+# [MatissePerf] loadAlbums: 246 ms, albums: 6, exact mime lookups so far: 0
+# [MatissePerf] loadAssets: 77 ms, items: 2686, exact mime lookups so far: 0
+```
+
+## 八、经验总结
 
 1. **Photos 框架的接口成本天差地别**：`PHAsset.fetchAssets` / 物化属性（`mediaType`、`duration`、`pixelWidth`…）是廉价的；`PHAssetResource.assetResources(for:)` 是每次一个 XPC 往返的"重"接口，只适合按需、小批量调用。
 2. **过滤逻辑要下推到 fetch 层**：能用 `PHFetchOptions.predicate` 表达的条件，绝不要在 Swift 循环里逐对象判断。这也正是 Android 版用 SQL `WHERE` 做的事情。
